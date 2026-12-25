@@ -80,8 +80,15 @@ html[data-theme="dark"] {
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
     caret-color: var(--accent);
-    scrollbar-color: var(--border-ui) transparent;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -109,6 +116,8 @@ html[data-theme="dark"] {
     background-color: var(--bg-paper);
     color: var(--text-ink);
     overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   ::selection {
@@ -116,16 +125,22 @@ html[data-theme="dark"] {
     color: var(--accent-ink);
   }
 
-  ::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+  /* Keep subtle scrollbars inside dialogs/drawers while the main viewport stays borderless */
+  [role="dialog"] {
+    scrollbar-color: var(--border-ui) transparent;
+    scrollbar-width: thin;
   }
 
-  ::-webkit-scrollbar-track {
+  [role="dialog"]::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  [role="dialog"]::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  ::-webkit-scrollbar-thumb {
+  [role="dialog"]::-webkit-scrollbar-thumb {
     background-color: var(--border-ui);
     border-radius: 999px;
   }
