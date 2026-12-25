@@ -9,6 +9,8 @@ import {
   type MotionValue,
 } from 'framer-motion'
 
+const BASE = import.meta.env.BASE_URL
+
 interface SceneryProps {
   paused: boolean
 }
@@ -60,7 +62,7 @@ export function BambooGroveBackdrop({
         className="absolute inset-0 will-change-transform"
       >
         <img
-          src="/art/bamboo-kyoto.webp"
+          src={`${BASE}art/bamboo-kyoto.webp`}
           alt=""
           width={1600}
           height={900}
@@ -148,7 +150,7 @@ export function KaryaPagodaBackdrop({
         className="absolute -inset-y-4 -right-[14%] -left-2 will-change-transform"
       >
         <img
-          src="/art/hakone-pagoda-day.webp"
+          src={`${BASE}art/hakone-pagoda-day.webp`}
           alt=""
           width={1600}
           height={900}
@@ -157,7 +159,7 @@ export function KaryaPagodaBackdrop({
           style={{ opacity: isDark ? 0 : 0.72 }}
         />
         <img
-          src="/art/hakone-pagoda-night.webp"
+          src={`${BASE}art/hakone-pagoda-night.webp`}
           alt=""
           width={1600}
           height={900}
@@ -229,7 +231,7 @@ export function KyotoGardenBackdrop({
         className="absolute inset-0 will-change-transform"
       >
         <img
-          src="/art/kyoto-garden-day.webp"
+          src={`${BASE}art/kyoto-garden-day.webp`}
           alt=""
           width={1600}
           height={900}
@@ -238,7 +240,7 @@ export function KyotoGardenBackdrop({
           style={{ opacity: isDark ? 0 : 0.62 }}
         />
         <img
-          src="/art/kyoto-garden-night.webp"
+          src={`${BASE}art/kyoto-garden-night.webp`}
           alt=""
           width={1600}
           height={900}
@@ -340,7 +342,7 @@ export function SumidaMistBackdrop({
         className="absolute inset-0 will-change-transform"
       >
         <img
-          src="/art/sumida-mist-day.webp"
+          src={`${BASE}art/sumida-mist-day.webp`}
           alt=""
           width={1600}
           height={900}
@@ -349,7 +351,7 @@ export function SumidaMistBackdrop({
           style={{ opacity: isDark ? 0 : 0.65 }}
         />
         <img
-          src="/art/sumida-mist-night.webp"
+          src={`${BASE}art/sumida-mist-night.webp`}
           alt=""
           width={1600}
           height={900}
@@ -641,7 +643,7 @@ export function TokyoNightBackdrop({
           className="absolute inset-0 will-change-transform"
         >
           <img
-            src="/art/tokyo-day.webp"
+            src={`${BASE}art/tokyo-day.webp`}
             alt=""
             width={1600}
             height={900}
@@ -650,7 +652,7 @@ export function TokyoNightBackdrop({
             style={{ opacity: isDark ? 0 : 1 }}
           />
           <img
-            src="/art/tokyo-night.webp"
+            src={`${BASE}art/tokyo-night.webp`}
             alt=""
             width={1600}
             height={900}

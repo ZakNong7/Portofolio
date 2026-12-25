@@ -85,7 +85,8 @@ class JapaneseAudioEngine {
     if (this.mp3Checked || typeof window === 'undefined') return
     this.mp3Checked = true
     try {
-      const res = await fetch('/audio/manifest.json')
+      const base = import.meta.env.BASE_URL
+      const res = await fetch(`${base}audio/manifest.json`)
       if (!res.ok) return
       const manifest = (await res.json()) as { day?: string | null; night?: string | null }
       const mapping: Record<ThemeMode, string | null | undefined> = {
@@ -93,10 +94,13 @@ class JapaneseAudioEngine {
         dark: manifest.night,
       }
       ;(['light', 'dark'] as ThemeMode[]).forEach((mode) => {
-        const src = mapping[mode]
-        if (typeof src === 'string' && src.trim().length > 0) {
+        const rawSrc = mapping[mode]
+        if (typeof rawSrc === 'string' && rawSrc.trim().length > 0) {
+          const resolved = rawSrc.startsWith('http')
+            ? rawSrc
+            : `${base}${rawSrc.replace(/^\/+/, '')}`
           this.mp3Available[mode] = true
-          const audio = new Audio(src)
+          const audio = new Audio(resolved)
           audio.loop = true
           audio.volume = 0.34
           this.mp3El[mode] = audio

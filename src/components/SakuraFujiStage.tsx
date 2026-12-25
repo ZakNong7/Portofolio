@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useReducedMotion, useScroll } from 'framer-motion'
 
+const BASE = import.meta.env.BASE_URL
+
 const ThreeFujiScene = lazy(() => import('./ThreeFujiScene'))
 
 interface SakuraFujiStageProps {
@@ -39,7 +41,7 @@ export function SakuraFujiStage({ theme, paused, containerRef }: SakuraFujiStage
         style={{ opacity: shaderReady && !prefersReduced ? 0 : 1 }}
       >
         <img
-          src="/art/fuji-day.webp"
+          src={`${BASE}art/fuji-day.webp`}
           alt=""
           width={1600}
           height={900}
@@ -48,7 +50,7 @@ export function SakuraFujiStage({ theme, paused, containerRef }: SakuraFujiStage
           style={{ opacity: isDark ? 0 : 1 }}
         />
         <img
-          src="/art/fuji-night.webp"
+          src={`${BASE}art/fuji-night.webp`}
           alt=""
           width={1600}
           height={900}

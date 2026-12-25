@@ -149,8 +149,9 @@ export default function ThreeFujiScene({
       }
     }
 
-    const dayTex = loader.load('/art/fuji-day.webp', markLoaded)
-    const nightTex = loader.load('/art/fuji-night.webp', markLoaded)
+    const base = import.meta.env.BASE_URL
+    const dayTex = loader.load(`${base}art/fuji-day.webp`, markLoaded)
+    const nightTex = loader.load(`${base}art/fuji-night.webp`, markLoaded)
     dayTex.colorSpace = THREE.SRGBColorSpace
     nightTex.colorSpace = THREE.SRGBColorSpace
     dayTex.minFilter = THREE.LinearFilter

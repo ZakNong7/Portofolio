@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ProjectItem } from '../data/portfolio'
 
+const BASE = import.meta.env.BASE_URL
+
 interface InteractiveStageProps {
   kind: ProjectItem['plateKind']
   title: string
@@ -13,19 +15,19 @@ function CyberResearchStage() {
     {
       id: 'acf',
       label: 'ACF & Harian',
-      src: '/evidence/cyber-log/fig2_daily_acf.webp',
+      src: `${BASE}evidence/cyber-log/fig2_daily_acf.webp`,
       caption: 'fig2_daily_acf.png: Distribusi serangan harian dan uji autokorelasi ACF (lag 1 sampai 40).',
     },
     {
       id: 'forecast',
       label: 'Peramalan Uji',
-      src: '/evidence/cyber-log/fig3_forecast_test.webp',
+      src: `${BASE}evidence/cyber-log/fig3_forecast_test.webp`,
       caption: 'fig3_forecast_test.png: Regresi polinomial out-of-sample (R² negatif dibanding baseline naif).',
     },
     {
       id: 'matrix',
       label: 'Matriks Konfusi',
-      src: '/evidence/cyber-log/fig4_confusion_matrix.webp',
+      src: `${BASE}evidence/cyber-log/fig4_confusion_matrix.webp`,
       caption: 'fig4_confusion_matrix.png: Random Forest 300 pohon (~0,33, setara tebakan seragam 1/3).',
     },
   ]
@@ -537,9 +539,9 @@ function BulletHellStage({ paused }: { paused?: boolean }) {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const playerImg = new Image()
-    playerImg.src = '/evidence/bullet-hell/char.webp'
+    playerImg.src = `${BASE}evidence/bullet-hell/char.webp`
     const bossImg = new Image()
-    bossImg.src = '/evidence/bullet-hell/boss2.webp'
+    bossImg.src = `${BASE}evidence/bullet-hell/boss2.webp`
 
     const bullets: Bullet[] = []
     let frame = 0
