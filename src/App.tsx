@@ -55,7 +55,12 @@ function getInitialTheme(): 'light' | 'dark' {
 
 function getInitialCurtain(): boolean {
   if (typeof window === 'undefined') return false
-  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  try {
+    return sessionStorage.getItem('zakky-intro-seen') !== '1'
+  } catch {
+    return true
+  }
 }
 
 export default function App() {
@@ -174,6 +179,11 @@ export default function App() {
 
   const handleCurtainDone = useCallback(() => {
     setCurtainOpen(false)
+    try {
+      sessionStorage.setItem('zakky-intro-seen', '1')
+    } catch {
+      // Ignore storage errors in restricted browsing contexts.
+    }
   }, [])
 
   const handleReplayIntro = useCallback(() => {
@@ -319,10 +329,19 @@ export default function App() {
               </h1>
 
               <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                transition={{ duration: 0.48, delay: heroDelayBase + 0.22, ease: [0.23, 1, 0.32, 1] }}
+                className="theme-text mt-5 font-mono text-xs font-medium tracking-[0.02em] text-accent sm:text-[13px]"
+              >
+                {PROFILE.roleHeadline}
+              </motion.p>
+
+              <motion.p
                 initial={{ opacity: 0, y: 14 }}
                 animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: 0.54, delay: heroDelayBase + 0.26, ease: [0.22, 1, 0.36, 1] }}
-                className="theme-text mt-7 max-w-[46ch] text-[clamp(1.02rem,1.5vw,1.16rem)] leading-[1.72] text-[var(--hero-muted)]"
+                transition={{ duration: 0.54, delay: heroDelayBase + 0.28, ease: [0.23, 1, 0.32, 1] }}
+                className="theme-text mt-4 max-w-[46ch] text-[clamp(1.02rem,1.5vw,1.16rem)] leading-[1.72] text-[var(--hero-muted)]"
               >
                 Membangun aplikasi web dengan kontrol akses tegas, pemutar audio Android berbasis decoder native C++, dan evaluasi dataset yang tahan uji. Setiap studi kasus tertaut langsung ke kode publik di GitHub {PROFILE.handle}.
               </motion.p>
@@ -330,8 +349,8 @@ export default function App() {
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: 0.5, delay: heroDelayBase + 0.36, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-9 flex flex-wrap items-center gap-6"
+                transition={{ duration: 0.5, delay: heroDelayBase + 0.36, ease: [0.23, 1, 0.32, 1] }}
+                className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2"
               >
                 <Magnetic>
                   <a
@@ -348,6 +367,14 @@ export default function App() {
                 >
                   Ringkasan CV (PDF)
                 </button>
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="theme-text tap-target inline-flex items-center border-b border-ink/35 text-sm font-medium text-ink transition-opacity hover:opacity-70"
+                >
+                  LinkedIn
+                </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}

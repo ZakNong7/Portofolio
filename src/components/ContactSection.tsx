@@ -138,6 +138,14 @@ export function ContactSection({
                 }`}
               >
                 <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tap-target inline-flex items-center underline underline-offset-4 transition-opacity hover:opacity-70"
+                >
+                  LinkedIn
+                </a>
+                <a
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noreferrer"

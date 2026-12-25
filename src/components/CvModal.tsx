@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ARCHIVE_ENTRIES, PROFILE, PROJECTS, SKILL_GROUPS } from '../data/portfolio'
 
+const BASE = import.meta.env.BASE_URL
+
 interface CvModalProps {
   open: boolean
   onClose: () => void
@@ -76,14 +78,28 @@ export function CvModal({ open, onClose }: CvModalProps) {
             </div>
 
             <div className="overflow-y-auto px-6 py-7 sm:px-10 sm:py-9">
-              <header className="border-b border-[#141e30]/20 pb-5">
-                <h2 id="cv-sheet-title" className="font-display text-3xl font-bold text-[#141e30]">
-                  {PROFILE.fullName}
-                </h2>
-                <p className="mt-1 text-sm text-[#405066]">{PROFILE.education}</p>
-                <p className="mt-2 font-mono text-xs text-[#141e30]">
-                  {PROFILE.location} | {PROFILE.email} | {PROFILE.githubUrl}
-                </p>
+              <header className="flex flex-col gap-4 border-b border-[#141e30]/20 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 id="cv-sheet-title" className="font-display text-3xl font-bold text-[#141e30]">
+                    {PROFILE.fullName}
+                  </h2>
+                  <p className="mt-0.5 font-mono text-xs font-medium text-[#a62624]">
+                    {PROFILE.roleHeadline}
+                  </p>
+                  <p className="mt-1 text-sm text-[#405066]">{PROFILE.education}</p>
+                  <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#141e30]">
+                    {PROFILE.location} | {PROFILE.email}
+                    <br />
+                    GitHub: {PROFILE.githubUrl} | LinkedIn: {PROFILE.linkedinUrl}
+                  </p>
+                </div>
+                <img
+                  src={`${BASE}portrait-zakky.webp`}
+                  alt="Potret Ahmad Zakky Nurfauzan"
+                  width={800}
+                  height={1000}
+                  className="h-[96px] w-[77px] shrink-0 rounded-[2px] border border-[#141e30]/20 object-cover object-top"
+                />
               </header>
 
               <section className="mt-5">

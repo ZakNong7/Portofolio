@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { JOURNEY_TIMELINE, PROFILE, SKILL_GROUPS } from '../data/portfolio'
 import { MaskedLine } from './MaskedText'
 import { KyotoGardenBackdrop } from './SectionScenery'
 import { Magnetic } from './Magnetic'
+
+const BASE = import.meta.env.BASE_URL
 
 interface ProfileTimelineSectionProps {
   theme: 'light' | 'dark'
@@ -21,6 +23,8 @@ export function ProfileTimelineSection({
   const prefersReduced = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const timelineRef = useRef<HTMLOListElement>(null)
+  const portraitRef = useRef<HTMLElement>(null)
+  const portraitInView = useInView(portraitRef, { once: true, amount: 0.08 })
 
   const [activeSkill, setActiveSkill] = useState<{
     name: string
@@ -58,8 +62,8 @@ export function ProfileTimelineSection({
       </span>
 
       <div className="relative z-10 mx-auto max-w-[1220px] px-5 py-24 sm:px-10 sm:py-32">
-        <div className="flex flex-col gap-6 border-b border-rule pb-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+        <div className="grid items-end gap-10 border-b border-rule pb-12 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-8">
             <h2
               id="profil-heading"
               className="font-display text-[clamp(2.2rem,4vw,3.35rem)] font-bold leading-[1.08] tracking-[-0.025em] text-ink"
@@ -67,30 +71,74 @@ export function ProfileTimelineSection({
               <MaskedLine>Profil, perjalanan,</MaskedLine>
               <MaskedLine delay={0.08}>dan matriks keahlian.</MaskedLine>
             </h2>
+            <p className="mt-3 font-mono text-xs text-accent">{PROFILE.roleHeadline}</p>
             <p className="mt-4 max-w-[58ch] text-base leading-[1.7] text-muted">
               {PROFILE.education}. Fokus utama pada sistem web yang aman di server, pemrosesan native Android C++, dan validasi data yang dapat direplikasi.
             </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Magnetic>
+                <button
+                  type="button"
+                  onClick={onOpenCv}
+                  className="tap-target inline-flex items-center rounded-[2px] bg-ink px-5 text-sm font-medium text-paper transition-opacity hover:opacity-88 active:scale-[0.97]"
+                >
+                  Ringkasan CV / Cetak PDF
+                </button>
+              </Magnetic>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="tap-target inline-flex items-center border-b border-ink/45 text-sm font-medium text-ink transition-opacity hover:opacity-70"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="tap-target inline-flex items-center border-b border-ink/45 text-sm font-medium text-ink transition-opacity hover:opacity-70"
+              >
+                GitHub {PROFILE.handle}
+              </a>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <Magnetic>
-              <button
-                type="button"
-                onClick={onOpenCv}
-                className="tap-target inline-flex items-center rounded-[2px] bg-ink px-5 text-sm font-medium text-paper transition-opacity hover:opacity-88 active:scale-[0.97]"
-              >
-                Ringkasan CV / Cetak PDF
-              </button>
-            </Magnetic>
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="tap-target inline-flex items-center border-b border-ink/45 text-sm font-medium text-ink transition-opacity hover:opacity-70"
+          {/* Editorial 4:5 Portrait Plate harmonizing with washi daylight and aizome night palette */}
+          <figure ref={portraitRef} className="lg:col-span-4 lg:justify-self-end">
+            <motion.div
+              initial={
+                prefersReduced
+                  ? undefined
+                  : { clipPath: 'inset(0% 0% 28% 0%)', opacity: 0, y: 16 }
+              }
+              animate={
+                prefersReduced || portraitInView
+                  ? { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, y: 0 }
+                  : { clipPath: 'inset(0% 0% 28% 0%)', opacity: 0, y: 16 }
+              }
+              transition={{ duration: 0.68, ease: [0.23, 1, 0.32, 1] }}
+              className="w-full max-w-[260px] overflow-hidden rounded-[2px] border border-rule bg-paper p-2 shadow-[0_18px_44px_rgba(10,18,34,0.12)] sm:max-w-[280px]"
             >
-              GitHub {PROFILE.handle}
-            </a>
-          </div>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[1px] bg-surface">
+                <img
+                  src={`${BASE}portrait-zakky.webp`}
+                  alt="Potret Ahmad Zakky Nurfauzan"
+                  width={800}
+                  height={1000}
+                  loading="lazy"
+                  className={`h-full w-full object-cover object-top transition-all duration-500 ${
+                    theme === 'dark' ? 'brightness-[0.9] contrast-[1.04]' : ''
+                  }`}
+                />
+              </div>
+              <figcaption className="mt-2 flex items-center justify-between gap-2 px-0.5 font-mono text-[10px] text-muted">
+                <span>{PROFILE.shortName}</span>
+                <span>Bandung Barat</span>
+              </figcaption>
+            </motion.div>
+          </figure>
         </div>
 
         <div className="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-12">

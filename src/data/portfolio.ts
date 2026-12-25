@@ -52,8 +52,10 @@ export interface ArchiveEntry {
 export const PROFILE = {
   fullName: 'Ahmad Zakky Nurfauzan',
   shortName: 'Zakky Nurfauzan',
+  roleHeadline: 'Full-Stack Web, Android Native & Data Engineering',
   handle: '@ZakNong7',
   githubUrl: 'https://github.com/ZakNong7',
+  linkedinUrl: 'https://www.linkedin.com/in/ahmad-zakky-nurfauzan-95a230334/',
   email: 'ahmadzakky2862@gmail.com',
   location: 'Bandung Barat, Jawa Barat',
   education: 'D4 Teknik Informatika, Universitas Logistik dan Bisnis Internasional (ULBI)',

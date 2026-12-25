@@ -58,4 +58,5 @@ Jika GitHub Pages belum aktif pada repositori, buka **Settings > Pages > Build a
 ## Kontak
 
 - Email: ahmadzakky2862@gmail.com
+- LinkedIn: https://www.linkedin.com/in/ahmad-zakky-nurfauzan-95a230334/
 - GitHub: https://github.com/ZakNong7
