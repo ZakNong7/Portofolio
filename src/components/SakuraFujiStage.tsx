@@ -8,10 +8,16 @@ const ThreeFujiScene = lazy(() => import('./ThreeFujiScene'))
 interface SakuraFujiStageProps {
   theme: 'light' | 'dark'
   paused: boolean
+  heroReady: boolean
   containerRef: React.RefObject<HTMLElement | null>
 }
 
-export function SakuraFujiStage({ theme, paused, containerRef }: SakuraFujiStageProps) {
+export function SakuraFujiStage({
+  theme,
+  paused,
+  heroReady,
+  containerRef,
+}: SakuraFujiStageProps) {
   const prefersReduced = useReducedMotion()
   const isDark = theme === 'dark'
   const fallbackRef = useRef<HTMLDivElement>(null)
@@ -59,28 +65,38 @@ export function SakuraFujiStage({ theme, paused, containerRef }: SakuraFujiStage
         />
       </div>
 
-      {/* Real-time GLSL WebGL Lake-Ripple + Twilight-Crossfade Shader + 340 Tumbling 3D Sakura Petals */}
+      {/* Real-time GLSL WebGL Lake-Ripple + Twilight-Crossfade Shader + 320 Multi-Hue 3D Sakura Petals */}
       {!prefersReduced && (
         <Suspense fallback={null}>
           <ThreeFujiScene
             theme={theme}
             paused={paused}
+            heroReady={heroReady}
             scrollProgressRef={scrollProgressRef}
             onReady={() => setShaderReady(true)}
           />
         </Suspense>
       )}
 
-      {/* Subtle nocturnal shooting star */}
+      {/* Staggered nocturnal shooting stars */}
       <div
         className="absolute inset-0 transition-opacity duration-[640ms] ease-out"
         style={{ opacity: isDark ? 1 : 0 }}
       >
         <span
           data-paused={paused ? 'true' : 'false'}
-          className="shooting-star absolute top-[14%] left-[54%] h-[1.5px] w-32 rounded-full"
+          className="shooting-star absolute top-[14%] left-[56%] h-[1.5px] w-36 rounded-full"
           style={{
-            background: 'linear-gradient(90deg, rgba(255,250,240,0) 0%, rgba(255,250,240,0.94) 100%)',
+            background: 'linear-gradient(90deg, rgba(255,250,240,0) 0%, rgba(255,250,240,0.95) 100%)',
+          }}
+        />
+        <span
+          data-paused={paused ? 'true' : 'false'}
+          className="shooting-star absolute top-[24%] left-[78%] h-[1px] w-24 rounded-full"
+          style={{
+            animationDelay: '4.1s',
+            animationDuration: '10.2s',
+            background: 'linear-gradient(90deg, rgba(210,230,255,0) 0%, rgba(210,230,255,0.82) 100%)',
           }}
         />
       </div>

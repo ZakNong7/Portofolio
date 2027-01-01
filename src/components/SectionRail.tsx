@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 
 const SECTIONS = [
   { id: 'atas', label: 'Pembuka', kanji: '富' },
@@ -59,7 +59,10 @@ function SakuraCrest({
 }
 
 export function SectionRail({ theme }: { theme: 'light' | 'dark' }) {
+  const prefersReduced = useReducedMotion()
   const [activeId, setActiveId] = useState('atas')
+  const { scrollYProgress } = useScroll()
+  const smoothRailFill = useSpring(scrollYProgress, { stiffness: 180, damping: 28 })
 
   useEffect(() => {
     function updateActive() {
@@ -99,11 +102,18 @@ export function SectionRail({ theme }: { theme: 'light' | 'dark' }) {
       aria-label="Indikator bagian halaman"
       className="fixed top-1/2 right-4 z-40 hidden -translate-y-1/2 flex-col items-end gap-1.5 xl:flex"
     >
-      {/* Subtle vertical ink thread connecting all six Japanese chapter seals */}
+      {/* Subtle vertical ink thread + live scroll-filling vermilion thread connecting all six Japanese chapter seals */}
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute top-4 right-[17px] bottom-4 w-px transition-colors duration-300 ${
           onDarkBand ? 'bg-[#f5f1e9]/18' : 'bg-[#141e30]/16'
+        }`}
+      />
+      <motion.span
+        aria-hidden="true"
+        style={prefersReduced ? undefined : { scaleY: smoothRailFill }}
+        className={`pointer-events-none absolute top-4 right-[17px] bottom-4 w-[1.5px] origin-top will-change-transform ${
+          onDarkBand ? 'bg-[#f4a4b8]/75' : 'bg-[#a62624]/75'
         }`}
       />
 
@@ -138,9 +148,13 @@ export function SectionRail({ theme }: { theme: 'light' | 'dark' }) {
               <span>{section.label}</span>
             </span>
 
-            <span className="relative flex h-6 w-6 items-center justify-center">
+            <motion.span
+              whileHover={prefersReduced ? undefined : { scale: 1.28, rotate: 54 }}
+              transition={{ type: 'spring', stiffness: 340, damping: 18 }}
+              className="relative flex h-6 w-6 items-center justify-center"
+            >
               <SakuraCrest active={isActive} onDarkBand={onDarkBand} />
-            </span>
+            </motion.span>
           </a>
         )
       })}

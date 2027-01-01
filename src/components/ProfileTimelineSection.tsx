@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { JOURNEY_TIMELINE, PROFILE, SKILL_GROUPS } from '../data/portfolio'
 import { MaskedLine } from './MaskedText'
 import { KyotoGardenBackdrop } from './SectionScenery'
 import { Magnetic } from './Magnetic'
+import { KakejikuScrollUnroll } from './ChapterMotion'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -23,8 +24,6 @@ export function ProfileTimelineSection({
   const prefersReduced = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const timelineRef = useRef<HTMLOListElement>(null)
-  const portraitRef = useRef<HTMLElement>(null)
-  const portraitInView = useInView(portraitRef, { once: true, amount: 0.08 })
 
   const [activeSkill, setActiveSkill] = useState<{
     name: string
@@ -105,21 +104,16 @@ export function ProfileTimelineSection({
             </div>
           </div>
 
-          {/* Editorial 4:5 Portrait Plate harmonizing with washi daylight and aizome night palette */}
-          <figure ref={portraitRef} className="lg:col-span-4 lg:justify-self-end">
-            <motion.div
-              initial={
-                prefersReduced
-                  ? undefined
-                  : { clipPath: 'inset(0% 0% 28% 0%)', opacity: 0, y: 16 }
+          {/* Authentic hanging Kakejiku silk scroll unrolling with weighted wooden dowel bar */}
+          <figure className="lg:col-span-4 lg:justify-self-end">
+            <KakejikuScrollUnroll
+              isDark={theme === 'dark'}
+              caption={
+                <figcaption className="mt-2 flex items-center justify-between gap-2 px-0.5 font-mono text-[10px] text-muted">
+                  <span>{PROFILE.shortName}</span>
+                  <span>Bandung Barat</span>
+                </figcaption>
               }
-              animate={
-                prefersReduced || portraitInView
-                  ? { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, y: 0 }
-                  : { clipPath: 'inset(0% 0% 28% 0%)', opacity: 0, y: 16 }
-              }
-              transition={{ duration: 0.68, ease: [0.23, 1, 0.32, 1] }}
-              className="w-full max-w-[260px] overflow-hidden rounded-[2px] border border-rule bg-paper p-2 shadow-[0_18px_44px_rgba(10,18,34,0.12)] sm:max-w-[280px]"
             >
               <div className="relative aspect-[4/5] overflow-hidden rounded-[1px] bg-surface">
                 <img
@@ -133,11 +127,7 @@ export function ProfileTimelineSection({
                   }`}
                 />
               </div>
-              <figcaption className="mt-2 flex items-center justify-between gap-2 px-0.5 font-mono text-[10px] text-muted">
-                <span>{PROFILE.shortName}</span>
-                <span>Bandung Barat</span>
-              </figcaption>
-            </motion.div>
+            </KakejikuScrollUnroll>
           </figure>
         </div>
 
@@ -160,43 +150,73 @@ export function ProfileTimelineSection({
                 className="pointer-events-none absolute top-2 bottom-2 left-0 w-[2px] -translate-x-[0.5px] origin-top bg-accent will-change-transform"
               />
 
-              {JOURNEY_TIMELINE.map((step, idx) => (
-                <motion.li
-                  key={step.title}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.46, delay: idx * 0.06, ease: [0.23, 1, 0.32, 1] }}
-                  className="relative"
-                >
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ scale: 0.85, opacity: 0.4 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{ duration: 0.36, delay: idx * 0.08, ease: [0.23, 1, 0.32, 1] }}
-                    className="absolute top-1.5 -left-[33px] h-2.5 w-2.5 rounded-full border-2 border-accent bg-surface"
-                  />
-                  <p className="font-mono text-xs text-accent">{step.period}</p>
-                  <h4 className="mt-1 font-display text-lg font-bold text-ink">{step.title}</h4>
-                  <p className="text-xs font-medium text-muted">{step.context}</p>
-                  <p className="mt-2 text-sm leading-[1.68] text-muted">{step.detail}</p>
-                  {step.projectIds.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-3">
-                      {step.projectIds.map((pid) => (
-                        <button
-                          key={pid}
-                          type="button"
-                          onClick={() => onOpenProject(pid)}
-                          className="tap-target inline-flex items-center border-b border-border-ui font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent active:scale-[0.97]"
-                        >
-                          Buka {pid}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </motion.li>
-              ))}
+              {JOURNEY_TIMELINE.map((step, idx) => {
+                const isLinkedToSkill = Boolean(
+                  activeSkill.projectId && step.projectIds.includes(activeSkill.projectId),
+                )
+                const hasSkillFocus = Boolean(activeSkill.projectId)
+                return (
+                  <motion.li
+                    key={step.title}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.46, delay: idx * 0.06, ease: [0.23, 1, 0.32, 1] }}
+                    className={`relative rounded-[2px] transition-all duration-300 ${
+                      isLinkedToSkill
+                        ? 'translate-x-1.5 opacity-100'
+                        : hasSkillFocus
+                          ? 'opacity-58'
+                          : 'opacity-100'
+                    }`}
+                  >
+                    {/* Glowing vermilion node pulse when linked to hovered/focused skill */}
+                    {isLinkedToSkill && !prefersReduced && (
+                      <motion.span
+                        aria-hidden="true"
+                        initial={{ scale: 0.9, opacity: 0.75 }}
+                        animate={{ scale: 2.4, opacity: 0 }}
+                        transition={{ duration: 1.15, repeat: Infinity, ease: 'easeOut' }}
+                        className="pointer-events-none absolute top-1.5 -left-[33px] h-2.5 w-2.5 rounded-full bg-accent"
+                      />
+                    )}
+                    <motion.span
+                      aria-hidden="true"
+                      animate={{
+                        scale: isLinkedToSkill ? 1.45 : 1,
+                        backgroundColor: isLinkedToSkill ? 'var(--accent)' : 'var(--bg-surface)',
+                      }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+                      className="absolute top-1.5 -left-[33px] h-2.5 w-2.5 rounded-full border-2 border-accent"
+                    />
+                    <p className="font-mono text-xs text-accent">
+                      {step.period}
+                      {isLinkedToSkill ? ' [terkait keahlian]' : ''}
+                    </p>
+                    <h4 className="mt-1 font-display text-lg font-bold text-ink">{step.title}</h4>
+                    <p className="text-xs font-medium text-muted">{step.context}</p>
+                    <p className="mt-2 text-sm leading-[1.68] text-muted">{step.detail}</p>
+                    {step.projectIds.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-3">
+                        {step.projectIds.map((pid) => (
+                          <button
+                            key={pid}
+                            type="button"
+                            onClick={() => onOpenProject(pid)}
+                            className={`tap-target inline-flex items-center border-b font-mono text-xs transition-colors active:scale-[0.97] ${
+                              activeSkill.projectId === pid
+                                ? 'border-accent font-semibold text-accent'
+                                : 'border-border-ui text-ink hover:border-accent hover:text-accent'
+                            }`}
+                          >
+                            Buka {pid}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </motion.li>
+                )
+              })}
             </ol>
           </div>
 
@@ -268,13 +288,21 @@ export function ProfileTimelineSection({
                             })
                           }
                           onClick={() => onOpenProject(skill.projectId)}
-                          className={`tap-target inline-flex items-center rounded-[2px] border px-3 text-xs font-medium transition-colors active:scale-[0.97] ${
+                          className={`tap-target relative inline-flex items-center overflow-hidden rounded-[2px] border px-3 text-xs font-medium transition-colors active:scale-[0.97] ${
                             isCurrent
-                              ? 'border-accent bg-paper text-accent'
+                              ? 'border-accent text-accent-ink'
                               : 'border-rule bg-paper/90 text-ink hover:border-accent hover:text-accent'
                           }`}
                         >
-                          {skill.name}
+                          {isCurrent && (
+                            <motion.span
+                              layoutId="active-skill-lacquer"
+                              aria-hidden="true"
+                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                              className="absolute inset-0 bg-accent"
+                            />
+                          )}
+                          <span className="relative z-10">{skill.name}</span>
                         </button>
                       )
                     })}

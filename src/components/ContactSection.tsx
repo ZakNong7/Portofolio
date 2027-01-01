@@ -5,6 +5,7 @@ import { MaskedLine } from './MaskedText'
 import { TokyoNightBackdrop } from './SectionScenery'
 import { HankoStamp } from './HankoStamp'
 import { Magnetic } from './Magnetic'
+import { audioEngine } from '../lib/audioEngine'
 
 interface ContactSectionProps {
   theme: 'light' | 'dark'
@@ -52,6 +53,7 @@ export function ContactSection({
     const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 
     setDraftReady(true)
+    audioEngine.playSfx('stamp')
     window.location.href = mailtoUrl
   }
 
@@ -93,6 +95,15 @@ export function ContactSection({
               >
                 {PROFILE.availability} {PROFILE.education}. Berdomisili di {PROFILE.location}.
               </p>
+              <p
+                className={`theme-text mt-3 font-mono text-[11px] ${
+                  isDark ? 'text-[#f4ce7e]/85' : 'text-[#a62624]/85'
+                }`}
+              >
+                {isDark
+                  ? 'Klik langit malam untuk meluncurkan kembang api hanabi.'
+                  : 'Bangau kertas origami melintasi cakrawala siang Tokyo.'}
+              </p>
             </div>
 
             <div className="space-y-4">
@@ -111,14 +122,32 @@ export function ContactSection({
                 </Magnetic>
                 <button
                   type="button"
-                  onClick={onCopyEmail}
-                  className={`theme-text tap-target inline-flex items-center border-b text-sm font-medium transition-opacity hover:opacity-75 ${
+                  onClick={() => {
+                    audioEngine.playSfx('stamp')
+                    onCopyEmail()
+                  }}
+                  className={`theme-text tap-target inline-flex items-center gap-2 border-b text-sm font-medium transition-opacity hover:opacity-75 ${
                     isDark
                       ? 'border-[#f4efe6]/45 text-[#f4efe6]'
                       : 'border-[#141e30]/45 text-[#141e30]'
                   }`}
                 >
-                  {copied ? 'Email tersalin' : 'Salin alamat email'}
+                  <span>{copied ? 'Email tersalin' : 'Salin alamat email'}</span>
+                  <AnimatePresence>
+                    {copied && (
+                      <motion.span
+                        key="hanko-copy-seal"
+                        aria-hidden="true"
+                        initial={{ scale: 2.2, rotate: -18, opacity: 0 }}
+                        animate={{ scale: 1, rotate: -6, opacity: 1 }}
+                        exit={{ scale: 0.7, opacity: 0 }}
+                        transition={{ type: 'spring', stiffness: 460, damping: 20 }}
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] border border-[#b22a2a] bg-[#b22a2a] font-display text-[11px] font-bold text-[#f6f2ea] shadow-sm"
+                      >
+                        印
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </button>
               </div>
 
@@ -171,12 +200,12 @@ export function ContactSection({
             </div>
           </div>
 
-          {/* Open editorial correspondence form with hairline underlines (no bulky SaaS box blocking Tokyo) */}
+          {/* Correspondence form unveiling upward like a folded Japanese letter (tegami) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, clipPath: 'inset(18% 0% 0% 0%)', y: 24 }}
+            whileInView={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', y: 0 }}
             viewport={{ once: true, amount: 0.18 }}
-            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.88, ease: [0.22, 1, 0.36, 1] }}
             className={`lg:col-span-6 lg:border-l lg:pl-12 ${
               isDark ? 'lg:border-[#f4efe6]/18' : 'lg:border-[#141e30]/16'
             }`}

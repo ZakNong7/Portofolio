@@ -15,6 +15,28 @@ import { Magnetic } from './Magnetic'
 import { KaryaPagodaBackdrop } from './SectionScenery'
 
 const KANJI_NUMERALS = ['壱', '弐', '参', '肆', '伍']
+const SLIDE_AURAS: Record<ProjectItem['plateKind'], { dark: string; light: string }> = {
+  'cyber-flow': {
+    dark: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(86, 168, 255, 0.16) 0%, transparent 72%)',
+    light: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(36, 108, 186, 0.12) 0%, transparent 72%)',
+  },
+  'airus-audio': {
+    dark: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(244, 196, 112, 0.18) 0%, transparent 72%)',
+    light: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(206, 134, 48, 0.14) 0%, transparent 72%)',
+  },
+  'decko-rbac': {
+    dark: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(110, 194, 214, 0.16) 0%, transparent 72%)',
+    light: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(38, 116, 138, 0.12) 0%, transparent 72%)',
+  },
+  'kost-mvc': {
+    dark: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(255, 178, 96, 0.18) 0%, transparent 72%)',
+    light: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(196, 116, 44, 0.14) 0%, transparent 72%)',
+  },
+  'bullet-trajectory': {
+    dark: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(239, 102, 98, 0.2) 0%, transparent 72%)',
+    light: 'radial-gradient(ellipse 55% 60% at 72% 48%, rgba(176, 44, 42, 0.13) 0%, transparent 72%)',
+  },
+}
 
 interface HorizontalWorkShowcaseProps {
   theme: 'light' | 'dark'
@@ -48,6 +70,7 @@ function RunwaySlide({
   paused,
   onSelectProject,
 }: RunwaySlideProps) {
+  const prefersReduced = useReducedMotion()
   const globalIndex = PROJECTS.findIndex((p) => p.id === project.id)
   const plateNum = String(globalIndex + 1).padStart(2, '0')
   const kanjiNum = KANJI_NUMERALS[globalIndex] ?? ''
@@ -63,18 +86,53 @@ function RunwaySlide({
   const stageScale = useTransform(
     smoothProgress,
     [center - span, center, center + span],
-    [0.94, 1, 0.94],
+    [0.92, 1, 0.92],
+  )
+  const stageRotateY = useTransform(
+    smoothProgress,
+    [center - span, center, center + span],
+    [-9, 0, 9],
   )
   const stageOpacity = useTransform(
     smoothProgress,
     [center - span, center, center + span],
-    [0.58, 1, 0.58],
+    [0.54, 1, 0.54],
   )
   const copyY = useTransform(
     smoothProgress,
     [center - span, center, center + span],
     ['18px', '0px', '-18px'],
   )
+
+  // Interactive 3D museum-vitrine pointer tilt + moving specular sheen
+  const tiltXRaw = useMotionValue(0)
+  const tiltYRaw = useMotionValue(0)
+  const glareXRaw = useMotionValue(50)
+  const glareYRaw = useMotionValue(50)
+  const tiltX = useSpring(tiltXRaw, { stiffness: 260, damping: 24 })
+  const tiltY = useSpring(tiltYRaw, { stiffness: 260, damping: 24 })
+  const glareBg = useTransform([glareXRaw, glareYRaw], ([gx, gy]) => {
+    return `radial-gradient(circle 280px at ${gx}% ${gy}%, rgba(255, 250, 238, 0.14), transparent 72%)`
+  })
+  const combinedRotateY = useTransform([stageRotateY, tiltY], ([s, t]) => Number(s) + Number(t))
+
+  const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReduced || paused) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width)
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height)
+    tiltXRaw.set((0.5 - py) * 6.5)
+    tiltYRaw.set((px - 0.5) * 7.5)
+    glareXRaw.set(px * 100)
+    glareYRaw.set(py * 100)
+  }
+
+  const handleStageLeave = () => {
+    tiltXRaw.set(0)
+    tiltYRaw.set(0)
+    glareXRaw.set(50)
+    glareYRaw.set(50)
+  }
 
   return (
     <article className="flex h-full w-full min-w-full flex-none items-center px-10">
@@ -141,9 +199,24 @@ function RunwaySlide({
         </motion.div>
 
         <motion.div
-          style={{ scale: stageScale, opacity: stageOpacity }}
-          className="relative z-10 col-span-7 overflow-hidden rounded-[2px] border border-rule bg-paper shadow-[0_24px_64px_rgba(10,18,34,0.16)] will-change-transform"
+          onMouseMove={handleStageMove}
+          onMouseLeave={handleStageLeave}
+          style={{
+            scale: stageScale,
+            opacity: stageOpacity,
+            rotateX: prefersReduced ? 0 : tiltX,
+            rotateY: prefersReduced ? 0 : combinedRotateY,
+            transformPerspective: 1100,
+          }}
+          className="group relative z-10 col-span-7 overflow-hidden rounded-[2px] border border-rule bg-paper shadow-[0_24px_64px_rgba(10,18,34,0.16)] will-change-transform"
         >
+          {!prefersReduced && (
+            <motion.div
+              aria-hidden="true"
+              style={{ background: glareBg }}
+              className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            />
+          )}
           <ProjectInteractiveStage
             kind={project.plateKind}
             title={project.title}
@@ -223,6 +296,48 @@ function DesktopHorizontalRunway({
       <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden py-8">
         {/* Panoramic Shin-Hanga Hakone/Pagoda ridge gliding smoothly behind slides 01..05 */}
         <KaryaPagodaBackdrop theme={theme} panX={panoramaPanX} />
+
+        {/* Project-specific atmospheric light wash crossfading uniquely for each showcase slide */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`aura-${activeProject?.id}`}
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-0 z-[1]"
+            style={{
+              background: activeProject
+                ? SLIDE_AURAS[activeProject.plateKind][theme]
+                : undefined,
+            }}
+          />
+        </AnimatePresence>
+
+        {/* Oversized morphing Kanji seal watermark drifting in center behind the project stage */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center overflow-hidden select-none"
+        >
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={`kanji-${activeIndex}`}
+              initial={{ opacity: 0, scale: 0.88, y: 24, filter: 'blur(6px)' }}
+              animate={{
+                opacity: theme === 'dark' ? 0.045 : 0.04,
+                scale: 1,
+                y: 0,
+                filter: 'blur(0px)',
+              }}
+              exit={{ opacity: 0, scale: 1.08, y: -24, filter: 'blur(6px)' }}
+              transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+              className="font-display text-[clamp(14rem,34vw,26rem)] font-bold leading-none text-accent"
+            >
+              {KANJI_NUMERALS[activeIndex] ?? '作'}
+            </motion.span>
+          </AnimatePresence>
+        </div>
 
         {/* Full-viewport horizontal glide rail (each slide strictly 100% viewport width, flex-none) */}
         <div className="relative z-10 flex-1 overflow-hidden">

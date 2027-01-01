@@ -50,7 +50,11 @@ export function Header({ theme, onDarkSection, onToggleTheme }: HeaderProps) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [menuOpen])
 
-  const textTone = onDarkSection ? 'text-[#f5f1e9]' : 'text-[#141e30]'
+  const textTone = onDarkSection ? 'text-[#f5f1e9]' : 'text-[#0e1726]'
+  const inkHaloClass = onDarkSection ? 'header-ink-night' : 'header-ink-day'
+  const topScrim = onDarkSection
+    ? 'linear-gradient(180deg, rgba(10, 18, 34, 0.72) 0%, rgba(10, 18, 34, 0.30) 54%, rgba(10, 18, 34, 0) 100%)'
+    : 'linear-gradient(180deg, rgba(244, 239, 230, 0.95) 0%, rgba(244, 239, 230, 0.68) 48%, rgba(244, 239, 230, 0) 100%)'
 
   return (
     <header
@@ -58,14 +62,21 @@ export function Header({ theme, onDarkSection, onToggleTheme }: HeaderProps) {
       className="fixed top-0 right-0 left-0 z-40 bg-transparent transition-transform duration-300 ease-out"
       style={{ transform: hidden && !menuOpen ? 'translateY(-105%)' : 'translateY(0%)' }}
     >
+      {/* Boxless atmospheric sky-edge feather so transparent nav stays crisp in Day & Night */}
       <div
-        className={`theme-text mx-auto flex max-w-[1220px] items-center justify-between gap-3 px-5 py-3.5 sm:px-10 ${textTone}`}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 transition-opacity duration-500"
+        style={{ background: topScrim }}
+      />
+
+      <div
+        className={`theme-text ${inkHaloClass} mx-auto flex max-w-[1220px] items-center justify-between gap-3 px-5 py-3.5 sm:px-10 ${textTone}`}
       >
         <a
           href="#atas"
           className="tap-target inline-flex min-w-0 items-center gap-2.5 text-current transition-opacity hover:opacity-75 sm:gap-3"
         >
-          <HankoStamp size="sm" />
+          <HankoStamp size="sm" tone={onDarkSection ? 'light' : 'dark'} />
           <span className="truncate font-display text-base font-semibold tracking-[-0.01em] sm:hidden">
             Zakky
           </span>
@@ -79,7 +90,7 @@ export function Header({ theme, onDarkSection, onToggleTheme }: HeaderProps) {
             <a
               key={item.href}
               href={item.href}
-              className="nav-link tap-target inline-flex items-center px-3.5 text-[13px] font-medium text-current opacity-88 transition-opacity hover:opacity-100"
+              className="nav-link tap-target inline-flex items-center px-3.5 text-[13px] font-semibold text-current opacity-95 transition-opacity hover:opacity-100"
             >
               {item.label}
             </a>

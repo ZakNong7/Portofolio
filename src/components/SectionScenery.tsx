@@ -8,6 +8,12 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion'
+import {
+  BambooInteractiveCanvas,
+  SumidaLanternCanvas,
+  TokyoHanabiCanvas,
+  ZenGardenRippleCanvas,
+} from './SectionCanvasSetpieces'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -111,7 +117,11 @@ export function BambooGroveBackdrop({
         }}
       />
 
-      {/* Organic drifting fireflies */}
+      {/* Organic drifting fireflies + Interactive Hotaru swarm & bending bamboo framing */}
+      <BambooInteractiveCanvas
+        paused={paused}
+        containerRef={containerRef ?? localRef}
+      />
       {FIREFLIES.map((f, idx) => (
         <span
           key={idx}
@@ -268,6 +278,13 @@ export function KyotoGardenBackdrop({
         }}
       />
 
+      {/* Interactive Kyoto Karesansui gravel ripples + floating Momiji maple leaves */}
+      <ZenGardenRippleCanvas
+        paused={paused}
+        isDark={isDark}
+        containerRef={containerRef ?? localRef}
+      />
+
       {/* Warm subtle garden lantern aura in nocturnal mode */}
       <div
         data-paused={paused ? 'true' : 'false'}
@@ -377,6 +394,13 @@ export function SumidaMistBackdrop({
           background:
             'linear-gradient(95deg, rgba(10, 18, 34, 0.88) 0%, rgba(10, 18, 34, 0.74) 64%, rgba(10, 18, 34, 0.36) 100%)',
         }}
+      />
+
+      {/* Drifting illustrated Toro Nagashi paper river lanterns (click open space to launch one!) */}
+      <SumidaLanternCanvas
+        paused={paused}
+        isDark={isDark}
+        containerRef={containerRef ?? localRef}
       />
 
       {/* Soft drifting Sumida evening lantern motes */}
@@ -665,6 +689,13 @@ export function TokyoNightBackdrop({
 
       {/* Real-time Sumida River reflections, tower beacons, and twilight embers */}
       <TokyoLivingOverlay paused={paused} isDark={isDark} />
+
+      {/* Tokyo Summer Hanabi Fireworks (Night, click sky to launch!) & Origami Cranes (Day) */}
+      <TokyoHanabiCanvas
+        paused={paused}
+        isDark={isDark}
+        containerRef={containerRef ?? localRef}
+      />
 
       {/* Top atmospheric feather blending seamlessly out of #arsip (--bg-paper) */}
       <div

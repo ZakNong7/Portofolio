@@ -12,6 +12,7 @@ import {
   type ProjectItem,
 } from './data/portfolio'
 import { Header } from './components/Header'
+import { HankoStamp } from './components/HankoStamp'
 import { SakuraFujiStage } from './components/SakuraFujiStage'
 import { GlobalSakuraLayer } from './components/GlobalSakuraLayer'
 import { SakuraTrailCanvas } from './components/SakuraTrailCanvas'
@@ -31,6 +32,21 @@ import { Magnetic } from './components/Magnetic'
 import { PrecisionCursor } from './components/PrecisionCursor'
 import { audioEngine } from './lib/audioEngine'
 import { BambooGroveBackdrop, SumidaMistBackdrop } from './components/SectionScenery'
+import {
+  BambooLightSweep,
+  KintsugiDivider,
+  LanternLedgerRow,
+  OrihonRow,
+} from './components/ChapterMotion'
+import { HeroTypographyStage } from './components/HeroTypographyStage'
+
+const HERO_SEALS = [
+  { kanji: '富士', caption: '静寂' },
+  { kanji: '桜風', caption: '匠心' },
+  { kanji: '墨刻', caption: '構築' },
+] as const
+
+const CONTRIB_KANJI = ['壱', '弐', '参', '肆'] as const
 
 const STACK_TICKER = [
   'Python',
@@ -77,6 +93,8 @@ export default function App() {
   const [copied, setCopied] = useState(false)
   const [onDarkSection, setOnDarkSection] = useState(theme === 'dark')
   const [themePulse, setThemePulse] = useState(0)
+  const [heroSealIdx, setHeroSealIdx] = useState(0)
+  const [hoveredContribId, setHoveredContribId] = useState<string | null>(null)
 
   useEffect(() => {
     const ids = ['atas', 'kontribusi', 'karya', 'profil', 'arsip', 'kontak']
@@ -278,7 +296,7 @@ export default function App() {
       />
 
       <main id="konten-utama">
-        {/* HERO: Real-time Three.js 3D Mount Fuji + Torii + 320 Tumbling 3D Sakura Petals */}
+        {/* HERO: Interactive Shin-Hanga WebGL Mount Fuji Diorama + Calligraphic Brush Arrival */}
         <section
           ref={heroRef}
           id="atas"
@@ -287,16 +305,62 @@ export default function App() {
           <SakuraFujiStage
             theme={theme}
             paused={ambientPaused}
+            heroReady={heroReady}
             containerRef={heroRef}
           />
 
-          <span
-            aria-hidden="true"
-            style={{ opacity: 0.22 }}
-            className="tate-gaki pointer-events-none absolute top-24 right-10 z-10 hidden font-display text-2xl font-semibold text-ink lg:block"
+          {/* Interactive right-edge Japanese scroll colophon (click for temple bell chime & seasonal seal cycle) */}
+          <motion.button
+            type="button"
+            onClick={() => {
+              audioEngine.playSfx('bell')
+              setHeroSealIdx((prev) => (prev + 1) % HERO_SEALS.length)
+            }}
+            aria-label="Bunyikan lonceng zen dan ganti stempel kaligrafi"
+            title="Klik untuk mengganti stempel kaligrafi"
+            initial={prefersReduced ? false : { opacity: 0, y: -12 }}
+            animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+            whileHover={prefersReduced ? undefined : { scale: 1.06 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+            transition={{ duration: 0.68, delay: heroDelayBase + 0.36, ease: [0.22, 1, 0.36, 1] }}
+            className="group absolute top-24 right-10 z-20 hidden flex-col items-center gap-3.5 text-ink focus-visible:outline-2 lg:flex"
           >
-            富士
-          </span>
+            <motion.span
+              aria-hidden="true"
+              initial={prefersReduced ? false : { scaleY: 0 }}
+              animate={heroReady ? { scaleY: 1 } : { scaleY: 0 }}
+              transition={{ duration: 0.68, delay: heroDelayBase + 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="h-12 w-px origin-top bg-ink/30 transition-colors group-hover:bg-accent"
+            />
+            <motion.span
+              key={HERO_SEALS[heroSealIdx].kanji}
+              initial={prefersReduced ? false : { opacity: 0, y: 6, filter: 'blur(3px)' }}
+              animate={{ opacity: 0.72, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              data-paused={ambientPaused ? 'true' : 'false'}
+              className="tate-gaki hero-kanji-breathe font-display text-2xl font-semibold text-ink transition-colors group-hover:text-accent"
+            >
+              {HERO_SEALS[heroSealIdx].kanji}
+            </motion.span>
+            <span className="font-mono text-[9px] tracking-[0.22em] text-accent opacity-0 transition-opacity duration-200 group-hover:opacity-95">
+              {HERO_SEALS[heroSealIdx].caption}
+            </span>
+            <motion.div
+              key={`seal-${heroSealIdx}`}
+              initial={prefersReduced ? false : { rotate: -18, scale: 1.18 }}
+              animate={{ rotate: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+              className="opacity-80 transition-opacity group-hover:opacity-100"
+            >
+              {heroReady && (
+                <HankoStamp
+                  size="sm"
+                  tone={theme === 'dark' ? 'light' : 'dark'}
+                  animated={!prefersReduced}
+                />
+              )}
+            </motion.div>
+          </motion.button>
 
           <div className="h-16 shrink-0" aria-hidden="true" />
 
@@ -306,50 +370,36 @@ export default function App() {
             className="relative z-10 mx-auto w-full max-w-[1220px] px-5 py-12 sm:px-10"
           >
             <div className="max-w-[590px]">
-              <h1 className="theme-text font-display text-[clamp(3.2rem,7.6vw,5.85rem)] font-bold leading-[1.0] tracking-[-0.03em] text-ink">
-                {heroReady ? (
-                  <>
-                    <MaskedLine immediate delay={heroDelayBase}>
-                      Ahmad
-                    </MaskedLine>
-                    <MaskedLine immediate delay={heroDelayBase + 0.08}>
-                      Zakky
-                    </MaskedLine>
-                    <MaskedLine immediate delay={heroDelayBase + 0.16}>
-                      Nurfauzan
-                    </MaskedLine>
-                  </>
-                ) : (
-                  <span className="block opacity-0">
-                    <span className="block">Ahmad</span>
-                    <span className="block">Zakky</span>
-                    <span className="block">Nurfauzan</span>
-                  </span>
-                )}
-              </h1>
+              <HeroTypographyStage
+                ready={heroReady}
+                theme={theme}
+                paused={ambientPaused}
+                roleHeadline={PROFILE.roleHeadline}
+              />
 
               <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                transition={{ duration: 0.48, delay: heroDelayBase + 0.22, ease: [0.23, 1, 0.32, 1] }}
-                className="theme-text mt-5 font-mono text-xs font-medium tracking-[0.02em] text-accent sm:text-[13px]"
-              >
-                {PROFILE.roleHeadline}
-              </motion.p>
-
-              <motion.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: 0.54, delay: heroDelayBase + 0.28, ease: [0.23, 1, 0.32, 1] }}
+                initial={
+                  prefersReduced ? false : { opacity: 0, y: 12, filter: 'blur(4px)' }
+                }
+                animate={
+                  heroReady
+                    ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                    : { opacity: 0, y: 12, filter: 'blur(4px)' }
+                }
+                transition={{ duration: 0.64, delay: heroDelayBase + 0.78, ease: [0.22, 1, 0.36, 1] }}
                 className="theme-text mt-4 max-w-[46ch] text-[clamp(1.02rem,1.5vw,1.16rem)] leading-[1.72] text-[var(--hero-muted)]"
               >
                 Membangun aplikasi web dengan kontrol akses tegas, pemutar audio Android berbasis decoder native C++, dan evaluasi dataset yang tahan uji. Setiap studi kasus tertaut langsung ke kode publik di GitHub {PROFILE.handle}.
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: 0.5, delay: heroDelayBase + 0.36, ease: [0.23, 1, 0.32, 1] }}
+                initial={prefersReduced ? false : { opacity: 0, y: 12, scale: 0.97 }}
+                animate={
+                  heroReady
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 12, scale: 0.97 }
+                }
+                transition={{ duration: 0.56, delay: heroDelayBase + 0.84, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2"
               >
                 <Magnetic>
@@ -400,9 +450,14 @@ export default function App() {
 
           {/* Quiet architectural telemetry footer over dark mist feather + living scroll cue */}
           <div className="relative z-10 mx-auto flex w-full max-w-[1220px] items-end justify-between gap-4 px-5 pb-5 text-xs text-[#e3ebf5] sm:px-10">
-            <span className="font-mono text-[11px] opacity-85">
-              D4 Teknik Informatika ULBI, Bandung Barat
-            </span>
+            <div className="flex flex-col gap-0.5">
+              <span className="font-mono text-[11px] opacity-90">
+                D4 Teknik Informatika ULBI, Bandung Barat
+              </span>
+              <span className="hidden font-mono text-[10px] opacity-65 sm:inline">
+                Klik langit atau danau untuk hembusan sakura
+              </span>
+            </div>
 
             <motion.a
               href="#kontribusi"
@@ -432,7 +487,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* KONTRIBUSI: Nocturnal Arashiyama Bamboo Grove Print + Engineering Pillars */}
+        {/* KONTRIBUSI: Nocturnal Arashiyama Bamboo Grove Print + Diagonal Light Sweep + Orihon Rows */}
         <section
           ref={contributionRef}
           id="kontribusi"
@@ -440,6 +495,7 @@ export default function App() {
           className="relative flex min-h-[min(100svh,880px)] items-center overflow-hidden bg-band text-band-ink"
         >
           <BambooGroveBackdrop paused={ambientPaused} containerRef={contributionRef} />
+          <BambooLightSweep containerRef={contributionRef} />
           <span
             aria-hidden="true"
             style={{ opacity: 0.22 }}
@@ -493,33 +549,58 @@ export default function App() {
                   className="font-display text-[clamp(1.45rem,2.5vw,2.15rem)] font-medium leading-[1.46] tracking-[-0.015em] text-band-ink"
                 />
 
-                <ul className="mt-16 divide-y divide-band-rule border-t border-b border-band-rule">
-                  {CONTRIBUTIONS.map((item, idx) => (
-                    <motion.li
-                      key={item.id}
-                      initial={{ opacity: 0, y: 18 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.18 }}
-                      transition={{ duration: 0.46, delay: idx * 0.05, ease: [0.23, 1, 0.32, 1] }}
-                      className="ink-row ink-row-band group grid gap-3 py-7 sm:grid-cols-12 sm:items-baseline sm:gap-6"
-                    >
-                      <h3 className="font-display text-lg font-semibold text-band-ink transition-colors group-hover:text-band-accent sm:col-span-5">
-                        {item.area}
-                      </h3>
-                      <div className="sm:col-span-7">
-                        <p className="text-sm leading-[1.7] text-band-muted">
-                          {item.howIHelp}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => openProjectById(item.projectId)}
-                          className="tap-target mt-2 inline-flex items-center border-b border-band-accent/60 text-xs font-medium text-band-accent transition-colors hover:border-band-ink hover:text-band-ink active:scale-[0.97]"
+                <ul
+                  onMouseLeave={() => setHoveredContribId(null)}
+                  className="mt-16 divide-y divide-band-rule border-t border-b border-band-rule"
+                >
+                  {CONTRIBUTIONS.map((item, idx) => {
+                    const isActiveRow = hoveredContribId === item.id
+                    return (
+                      <OrihonRow
+                        key={item.id}
+                        index={idx}
+                        className="ink-row ink-row-band group relative grid gap-3 py-7 pl-4 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:pl-5"
+                      >
+                        {isActiveRow && (
+                          <motion.span
+                            layoutId="contrib-lacquer-rail"
+                            aria-hidden="true"
+                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                            className="pointer-events-none absolute top-4 bottom-4 left-0 w-[2.5px] rounded-full bg-band-accent"
+                          />
+                        )}
+                        <div
+                          onMouseEnter={() => setHoveredContribId(item.id)}
+                          onFocus={() => setHoveredContribId(item.id)}
+                          className="contents"
                         >
-                          {item.evidenceLabel}
-                        </button>
-                      </div>
-                    </motion.li>
-                  ))}
+                          <h3 className="flex items-baseline gap-2.5 font-display text-lg font-semibold text-band-ink transition-transform duration-300 group-hover:translate-x-1 group-hover:text-band-accent sm:col-span-5">
+                            <span
+                              aria-hidden="true"
+                              className={`font-display text-xs transition-opacity duration-200 ${
+                                isActiveRow ? 'text-band-accent opacity-100' : 'text-band-muted opacity-45'
+                              }`}
+                            >
+                              {CONTRIB_KANJI[idx]}
+                            </span>
+                            <span>{item.area}</span>
+                          </h3>
+                          <div className="sm:col-span-7">
+                            <p className="text-sm leading-[1.7] text-band-muted">
+                              {item.howIHelp}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => openProjectById(item.projectId)}
+                              className="tap-target mt-2 inline-flex items-center border-b border-band-accent/60 text-xs font-medium text-band-accent transition-colors hover:border-band-ink hover:text-band-ink active:scale-[0.97]"
+                            >
+                              {item.evidenceLabel}
+                            </button>
+                          </div>
+                        </div>
+                      </OrihonRow>
+                    )
+                  })}
                 </ul>
               </div>
             </div>
@@ -551,6 +632,8 @@ export default function App() {
           onOpenCv={() => setCvOpen(true)}
         />
 
+        <KintsugiDivider />
+
         {/* ARSIP: Sumida Mist & Drifting Lanterns Ledger blending seamlessly into Tokyo Skyline */}
         <section
           ref={archiveRef}
@@ -580,17 +663,17 @@ export default function App() {
                 <p className="mt-4 max-w-[34ch] text-sm leading-[1.7] text-muted">
                   Repositori pembelajaran dan eksperimen publik lain yang tetap terbuka di GitHub.
                 </p>
+                <p className="mt-3 font-mono text-[11px] text-accent/85">
+                  Klik ruang kosong untuk melepas lentera Sumida.
+                </p>
               </div>
 
               <div className="lg:col-span-8">
                 <ul className="divide-y divide-rule border-t border-b border-rule">
                   {ARCHIVE_ENTRIES.map((entry, idx) => (
-                    <motion.li
+                    <LanternLedgerRow
                       key={entry.name}
-                      initial={{ opacity: 0, x: -12 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.23, 1, 0.32, 1] }}
+                      index={idx}
                       className="ink-row group flex flex-col justify-between gap-2 py-5 transition-transform duration-200 sm:flex-row sm:items-center sm:gap-6 sm:hover:translate-x-1"
                     >
                       <div className="flex min-w-0 items-baseline gap-4">
@@ -626,7 +709,7 @@ export default function App() {
                           GitHub
                         </a>
                       </div>
-                    </motion.li>
+                    </LanternLedgerRow>
                   ))}
                 </ul>
 
@@ -651,6 +734,8 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      <KintsugiDivider tone="dark" />
 
       <ContactSection
         theme={theme}

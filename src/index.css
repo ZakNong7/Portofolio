@@ -215,6 +215,16 @@ html[data-theme="dark"] {
 }
 
 /* Editorial nav underline glide */
+.header-ink-day {
+  text-shadow:
+    0 1px 10px rgba(244, 239, 230, 0.96),
+    0 0 2px rgba(244, 239, 230, 0.92);
+}
+
+.header-ink-night {
+  text-shadow: 0 1px 10px rgba(7, 13, 26, 0.84);
+}
+
 .nav-link {
   position: relative;
 }
@@ -350,13 +360,20 @@ html[data-theme="dark"] {
 
 /* Soft editorial veil protecting hero typography without hard seam lines */
 .hero-day-veil {
-  background: linear-gradient(
-    90deg,
-    rgba(244, 239, 230, 0.86) 0%,
-    rgba(244, 239, 230, 0.62) 38%,
-    rgba(244, 239, 230, 0.08) 66%,
-    rgba(244, 239, 230, 0) 84%
-  );
+  background:
+    linear-gradient(
+      180deg,
+      rgba(244, 239, 230, 0.72) 0%,
+      rgba(244, 239, 230, 0.16) 16%,
+      rgba(244, 239, 230, 0) 30%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(244, 239, 230, 0.88) 0%,
+      rgba(244, 239, 230, 0.64) 38%,
+      rgba(244, 239, 230, 0.10) 66%,
+      rgba(244, 239, 230, 0) 84%
+    );
 }
 
 .hero-night-veil {
@@ -408,6 +425,26 @@ html[data-theme="dark"] {
   transform: translateY(0);
 }
 
+@keyframes heroKanjiBreathe {
+  0%, 100% { opacity: 0.24; transform: translateY(0px); }
+  50% { opacity: 0.48; transform: translateY(-4px); }
+}
+
+@keyframes heroDotPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+
+.hero-kanji-breathe {
+  animation: heroKanjiBreathe 5.8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.hero-dot-pulse {
+  animation: heroDotPulse 2.8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .global-petal,
   .star-twinkle,
@@ -416,6 +453,8 @@ html[data-theme="dark"] {
   .moonbeam-shaft,
   .scroll-bead,
   .lantern-mote,
+  .hero-kanji-breathe,
+  .hero-dot-pulse,
   .eq-bar-1,
   .eq-bar-2,
   .eq-bar-3 {
@@ -446,6 +485,19 @@ html[data-theme="dark"] {
 @keyframes eqPulse {
   0%, 100% { transform: scaleY(0.4); }
   50% { transform: scaleY(1); }
+}
+
+@keyframes goldFoilSweep {
+  0% { background-position: 180% 50%; }
+  100% { background-position: -80% 50%; }
+}
+
+.intro-gold-sheen {
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldFoilSweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
 @keyframes globalPetalFall {

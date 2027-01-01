@@ -552,8 +552,8 @@ class JapaneseAudioEngine {
     await this.start()
   }
 
-  // Grand theatrical Japanese SFX cues: deep O-daiko drum, bronze temple bell, brush sweep, shoji + koto glissando
-  playSfx(kind: 'taiko' | 'bell' | 'brush' | 'stamp' | 'shoji' | 'themeFlip') {
+  // Grand theatrical Japanese SFX cues: deep O-daiko drum, bronze temple bell, brush sweep, shoji, koto glissando, and cinematic iris bloom
+  playSfx(kind: 'taiko' | 'bell' | 'brush' | 'stamp' | 'shoji' | 'themeFlip' | 'kaika') {
     if (!this.enabled) return
     const ctx = this.ensureContext()
     if (!ctx || ctx.state !== 'running' || !this.sfxBus || !this.reverbSend) return
@@ -660,6 +660,39 @@ class JapaneseAudioEngine {
       window.setTimeout(() => {
         if (this.ctx?.state === 'running') this.playKoto(this.ctx, scale[6], 0.11, this.theme === 'dark')
       }, 110)
+      return
+    }
+
+    if (kind === 'kaika') {
+      // Soft wind sweep + ascending full pentatonic koto bloom as the iris opens
+      if (this.noiseBuffer) {
+        const sweep = ctx.createBufferSource()
+        sweep.buffer = this.noiseBuffer
+        const bp = ctx.createBiquadFilter()
+        bp.type = 'bandpass'
+        bp.frequency.setValueAtTime(280, now)
+        bp.frequency.exponentialRampToValueAtTime(1650, now + 0.65)
+        bp.frequency.exponentialRampToValueAtTime(420, now + 1.45)
+        bp.Q.setValueAtTime(1.1, now)
+        const env = ctx.createGain()
+        env.gain.setValueAtTime(0.0001, now)
+        env.gain.linearRampToValueAtTime(0.24, now + 0.25)
+        env.gain.exponentialRampToValueAtTime(0.0008, now + 1.5)
+        sweep.connect(bp)
+        bp.connect(env)
+        env.connect(this.sfxBus)
+        env.connect(this.reverbSend)
+        sweep.start(now)
+        sweep.stop(now + 1.55)
+      }
+      const scale = this.theme === 'dark' ? NIGHT_KOTO : DAY_KOTO
+      const notes = [scale[0], scale[1], scale[2], scale[4], scale[5], scale[6], scale[7], scale[4] * 2]
+      notes.forEach((freq, idx) => {
+        window.setTimeout(() => {
+          if (!this.enabled || this.ctx?.state !== 'running') return
+          this.playKoto(this.ctx, freq, 0.115 + idx * 0.006, this.theme === 'dark')
+        }, idx * 72)
+      })
     }
   }
 }
